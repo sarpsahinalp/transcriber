@@ -1,0 +1,30 @@
+services:
+  transcriber:
+    build: .
+    ports:
+      - "8000:8000"
+    expose:
+      - "8000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.transcriber.rule=Host(`transcribe.sarps.dev`)"
+      - "traefik.http.routers.transcriber.entrypoints=websecure"
+      - "traefik.http.routers.transcriber.tls.certresolver=myresolver"
+      - "traefik.http.services.transcriber.loadbalancer.server.port=8000"
+      - "traefik.http.routers.transcriber.service=transcriber"
+    volumes:
+      - whisper-cache:/root/.cache/huggingface
+    environment:
+      # Available sizes: tiny, base, small, medium, large
+      # Larger = more accurate but slower and more RAM
+      WHISPER_MODEL: base
+    restart: unless-stopped
+    # networks:
+    #   - apps_traefik-network
+
+volumes:
+  whisper-cache:
+
+# networks:
+#   apps_traefik-network:
+#     external: true
